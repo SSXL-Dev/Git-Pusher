@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<title>Git Pusher</title>
+<style>
+:root{--bg:#0b0b0b;--sheet:#151515;--card:#212121;--card2:#2b2b2b;--line:rgba(255,255,255,.09);--ink:#ece9df;--mute:#a6a398;--acc:#d97757;--acc2:#e8896a;--blue:#2f6fdb;--bad:#ef7b73;--ok:#8fd19a;
+--sans:"Styrene",Roboto,"Noto Sans Arabic","Cairo",system-ui,sans-serif;--serif:"Tiempos Headline","Noto Serif","Noto Naskh Arabic",Georgia,serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+body{padding:max(16px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;gap:12px;padding:4px 2px 6px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--acc);display:grid;place-items:center;color:#1a0f0a;flex:none}
+header h1{margin:0;font:500 26px/1.1 var(--serif);flex:1}
+header small{display:block;font:400 12px var(--sans);color:var(--mute);margin-top:3px}
+.pill{height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:600 13px var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .1s}
+.pill:active{transform:scale(.97);background:var(--card2)}
+.pill.white{background:var(--btn-bg);color:var(--btn-ink);font-weight:700}
+.pill.white:active{filter:brightness(1.12)}
+.pill.out{display:none;color:var(--bad)}
+.pill.out.on{display:inline-flex}
+.pill.big{height:54px;font-size:16px;width:100%}
+.pill[disabled]{opacity:.4;pointer-events:none}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font:500 19px var(--serif);display:flex;align-items:center;gap:10px}
+.card h2 .n{width:26px;height:26px;border-radius:50%;background:var(--card2);font:700 12px var(--sans);display:grid;place-items:center;color:var(--acc2)}
+.card h2.done .n{background:var(--acc);color:#1a0f0a}
+.hint{color:var(--mute);font-size:12.5px;margin:0}
+.hint b{color:var(--ink);font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);padding:5px;border-radius:999px}
+.seg button{height:40px;border:0;border-radius:999px;background:transparent;color:var(--mute);font:600 13px var(--sans);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--btn-bg);color:var(--btn-ink)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label{font:600 12.5px var(--sans);color:var(--mute)}
+.inp{display:flex;align-items:center;background:var(--card);border-radius:18px;padding:0 6px 0 14px;min-height:48px;border:1px solid transparent}
+.inp:focus-within{border-color:rgba(217,119,87,.7)}
+.inp input{flex:1;min-width:0;height:46px;background:none;border:0;outline:0;color:var(--ink);font:500 14px var(--sans);direction:ltr;text-align:start}
+html[dir=rtl] .inp input{text-align:right}
+.inp input::placeholder{color:var(--ph)}
+.inp .ib{width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;cursor:pointer}
+.sw span{font:600 13.5px var(--sans)}
+.sw small{display:block;color:var(--mute);font:400 12px var(--sans);margin-top:2px}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:50px;height:30px;border-radius:999px;background:var(--track);margin:0;transition:background .18s;cursor:pointer}
+.sw input::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:22px;height:22px;border-radius:50%;background:var(--knob);transition:transform .18s,background .18s}
+.sw input:checked{background:var(--blue)}
+.sw input:checked::after{background:#fff;transform:translateX(20px)}
+html[dir=rtl] .sw input:checked::after{transform:translateX(-20px)}
+.user{display:none;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 14px}
+.user.on{display:flex}
+.user img{width:40px;height:40px;border-radius:50%;background:var(--card2)}
+.user b{display:block;font-weight:600}
+.user small{color:var(--mute);font-size:12px}
+.badge{margin-inline-start:auto;font:700 11px var(--sans);padding:4px 10px;border-radius:999px;background:rgba(143,209,154,.16);color:var(--ok)}
+.badge.warn{background:rgba(239,123,115,.16);color:var(--bad)}
+.drop{border:1.5px dashed rgba(127,127,127,.4);border-radius:20px;padding:22px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:pointer;background:var(--card);transition:border-color .15s,background .15s}
+.drop.over,.drop:active{border-color:var(--acc);background:var(--sel)}
+.drop svg{color:var(--acc2)}
+.drop b{font-weight:600}
+.drop input{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card2);padding:5px 12px;border-radius:999px;font:600 12px var(--sans)}
+.chip.acc{background:rgba(217,119,87,.2);color:var(--acc2)}
+.files{white-space:pre;max-height:150px;overflow:auto;background:var(--bg);border-radius:14px;padding:8px 12px;font:12px/1.6 var(--mono);color:var(--mute);direction:ltr;text-align:left;display:none}
+.files.on{display:block}
+.modes{display:flex;flex-direction:column;gap:8px}
+.mode{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid transparent;border-radius:20px;padding:12px 14px;cursor:pointer;text-align:start;color:var(--ink);font:inherit;width:100%}
+.mode[aria-pressed=true]{border-color:var(--acc);background:var(--sel)}
+.mode .ic{width:36px;height:36px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none;color:var(--acc2)}
+.mode[aria-pressed=true] .ic{background:var(--acc);color:#1a0f0a}
+.mode b{display:block;font:600 14.5px var(--sans)}
+.mode small{display:block;color:var(--mute);font:400 12.5px/1.45 var(--sans);margin-top:2px}
+.warnbox{background:rgba(239,123,115,.1);border:1px solid rgba(239,123,115,.3);color:var(--warn-ink);border-radius:16px;padding:10px 14px;font-size:12.5px;display:none}
+.warnbox.on{display:block}
+.actions{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.bar{height:12px;border-radius:999px;background:rgba(127,127,127,.22);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:999px;transition:width .2s}
+.prog{display:none;gap:10px}
+.prog.on{display:flex}
+.stat{display:flex;justify-content:space-between;font:600 13px var(--sans)}
+.log{background:var(--bg);border-radius:16px;padding:10px 12px;font:12px/1.6 var(--mono);max-height:190px;overflow:auto;direction:ltr;text-align:left;color:var(--mute);white-space:pre-wrap;word-break:break-all}
+.log .ok{color:var(--ok)}.log .er{color:var(--bad)}.log .ac{color:var(--acc2)}
+.result{display:none;border-radius:18px;padding:14px;background:rgba(143,209,154,.1);border:1px solid rgba(143,209,154,.3);color:var(--ok);font-weight:600}
+.result.on{display:block}
+.result a{color:var(--hi);word-break:break-all;font-weight:500}
+.result.err{background:rgba(239,123,115,.1);border-color:rgba(239,123,115,.3);color:var(--bad)}
+.plan{display:none;flex-direction:column;gap:8px}
+.plan.on{display:flex}
+.plan pre{margin:0;background:var(--bg);border-radius:14px;padding:10px 12px;font:12px/1.6 var(--mono);max-height:170px;overflow:auto;direction:ltr;text-align:left}
+.plan .a{color:var(--ok)}.plan .m{color:var(--acc2)}.plan .d{color:var(--bad)}
+
+.loginbox{display:none;flex-direction:column;gap:10px}
+.loginbox.on{display:flex}
+details{background:var(--card);border-radius:18px;padding:10px 14px}
+details summary{cursor:pointer;font:600 13px var(--sans);color:var(--mute)}
+details p{margin:8px 0 0;color:var(--mute);font-size:12.5px}
+details code{background:var(--bg);padding:1px 6px;border-radius:6px;font:12px var(--mono);color:var(--ink);direction:ltr;display:inline-block}
+footer{text-align:center;color:var(--ph);font-size:12px;padding:6px}
+.sug{display:none;flex-direction:column;background:var(--card);border-radius:18px;padding:6px;max-height:210px;overflow:auto;border:1px solid var(--line)}
+.sug.on{display:flex}
+.sug button{border:0;background:transparent;color:var(--ink);text-align:start;padding:10px 12px;border-radius:12px;font:500 14px var(--sans);direction:ltr;cursor:pointer}
+.sug button:active{background:var(--card2)}
+.sug small{color:var(--mute);margin-inline-start:8px}
+
+
+.mode .ic{width:22px;height:22px;border-radius:0;background:none;color:inherit}
+.mode[aria-pressed=true] .ic{background:none}
+.mode .ic2{width:42px;height:42px;border-radius:14px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal.on{display:flex;animation:pg .18s ease}
+.msheet{width:100%;max-width:380px;background:var(--sheet);border:1px solid var(--line);border-radius:30px;padding:24px 20px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.mico{width:56px;height:56px;border-radius:19px;background:rgba(239,123,115,.15);color:var(--bad);display:grid;place-items:center}
+.mico .ic{width:28px;height:28px}
+.msheet h3{margin:4px 0 0;font:500 21px var(--serif)}
+.msheet p{margin:0;color:var(--mute);font-size:14px;line-height:1.6;white-space:pre-line}
+.mact{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:10px}
+.mact .pill{height:50px;font-size:14.5px}
+.mact.one{grid-template-columns:1fr}
+.pill.danger{background:var(--bad);color:#2a0e0b;font-weight:700}
+.mico.info{background:rgba(217,119,87,.16);color:var(--acc2)}
+/* ===== v0.2 tabs ===== */
+html[dir=rtl] #msg{direction:rtl;text-align:right}
+body{padding:max(14px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.sm{width:18px;height:18px}.ic.xs{width:11px;height:11px;stroke-width:3.4}.ic.xl{width:38px;height:38px;stroke-width:1.7}
+.ic.lead{width:19px;height:19px;color:var(--mute);margin-inline-end:10px}
+html[dir=rtl] .ic.chev{transform:scaleX(-1)}
+header .logo{width:46px;height:46px;border-radius:14px;background:none;display:block}
+.page{display:none;flex-direction:column;gap:14px}
+.page.on{display:flex;animation:pg .22s ease}
+@keyframes pg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:center;gap:14px;padding:2px 2px 0}
+.ph h2{margin:0;font:500 22px/1.2 var(--serif)}
+.ph p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.pico{width:50px;height:50px;border-radius:17px;background:rgba(217,119,87,.16);color:var(--acc2);display:grid;place-items:center;flex:none}
+.pico .ic{width:26px;height:26px}
+.card{border-radius:28px}
+.seg button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px}
+.seg button span{white-space:nowrap}
+.box{display:none;flex-direction:column;gap:12px}.box.on{display:flex}
+.pill .ic{width:19px;height:19px}
+a.pill{text-decoration:none}
+.pill.nx{margin-top:2px}.pill.out2{color:var(--bad)}
+.pill.out .ic{width:18px;height:18px}
+.sw .si,.sum .si{width:36px;height:36px;border-radius:12px;background:var(--card2);display:grid;place-items:center;color:var(--acc2);flex:none}
+.sw>div{flex:1;min-width:0}
+.mode .ic2{width:38px;height:38px;border-radius:13px;background:var(--card2);display:grid;place-items:center;flex:none;color:var(--acc2)}
+.mode[aria-pressed=true] .ic2{background:var(--acc);color:#1a0f0a}
+details summary{display:flex;align-items:center;gap:8px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-inline-end:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg)}
+.codebox{display:none;flex-direction:column;gap:12px;background:var(--card);border:1px solid rgba(217,119,87,.35);border-radius:24px;padding:16px;text-align:center}
+.codebox.on{display:flex}
+.codebox small{color:var(--mute);font-weight:600}
+.code{font:700 38px/1.1 var(--mono);letter-spacing:.14em;color:var(--hi);user-select:all;padding:6px 0}
+.wait{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mute);font-size:13px}
+.spin{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(127,127,127,.28);border-top-color:var(--acc);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hint.err{color:var(--bad);display:none}.hint.err.on{display:block}
+.sum{gap:10px}
+.sum>div{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px}
+.sum small{color:var(--mute);font-weight:600;font-size:12.5px}
+.sum b{font:600 13.5px var(--sans);text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+.tabs{position:fixed;inset-inline:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--tabbg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tab{border:0;background:none;color:var(--mute);font:600 11.5px var(--sans);display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;cursor:pointer}
+.tpill{position:relative;width:62px;height:32px;border-radius:999px;display:grid;place-items:center;transition:background .2s,color .2s}
+.tab[aria-selected=true]{color:var(--ink)}
+.tab[aria-selected=true] .tpill{background:rgba(217,119,87,.28);color:var(--acc2)}
+.tab:active .tpill{background:var(--card2)}
+.dot{display:none;position:absolute;top:-2px;inset-inline-end:8px;width:16px;height:16px;border-radius:50%;background:var(--ok);color:#0b2012;place-items:center}
+.tab.done .dot{display:grid}
+@media(min-width:760px){.tabs{max-width:720px;margin:0 auto;inset-inline:0;border-radius:24px 24px 0 0}}
+
+/* ===== v0.4 repo picker ===== */
+.sug{display:flex;max-height:300px;padding:6px;gap:2px}
+.sug.on{display:flex}
+.rhead{display:flex;align-items:center;justify-content:space-between;color:var(--mute);font:600 12.5px var(--sans);padding:2px 4px}
+.rrow{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--ink);text-align:start;padding:10px 10px;border-radius:14px;font:500 14px var(--sans);direction:ltr;cursor:pointer;width:100%}
+.rrow:active{background:var(--card2)}
+.rrow .ic{color:var(--mute)}
+.rrow .rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .rn i{font-style:normal;color:var(--mute)}
+.rrow.sel{background:rgba(217,119,87,.16)}
+.rrow.sel .ic{color:var(--acc2)}
+.rempty{padding:14px;text-align:center;color:var(--mute);font-size:13px}
+.newhint{display:none;color:var(--acc2);font:600 13px var(--sans);padding:0 4px;direction:ltr;text-align:start}
+html[dir=rtl] .newhint{text-align:right}
+/* ===== v0.3 themes ===== */
+:root{--btn-bg:#f5f3ec;--btn-ink:#141414;--sel:#262220;--track:#3b3b3b;--knob:#bdbdbd;--ph:#6d6a62;--warn-ink:#f2b3ad;--tabbg:rgba(18,18,18,.94);--hi:#f5f3ec}
+:root[data-theme=amoled]{--bg:#000;--sheet:#0a0a0a;--card:#151515;--card2:#212121;--line:rgba(255,255,255,.08);--sel:#1c1511;--track:#2e2e2e;--tabbg:rgba(0,0,0,.96)}
+:root[data-theme=light]{--bg:#f4f1e8;--sheet:#fffdf8;--card:#efebe0;--card2:#e2ddcf;--line:rgba(0,0,0,.09);--ink:#1f1d1a;--mute:#6b675c;--acc:#c4623f;--acc2:#b4532f;--bad:#c4372d;--ok:#2d7f45;--blue:#c4623f;--btn-bg:#1f1d1a;--btn-ink:#f4f1e8;--sel:#f8e7de;--track:#cfc9b9;--knob:#fff;--ph:#a19c8e;--warn-ink:#9a2e26;--tabbg:rgba(255,253,248,.95);--hi:#1f1d1a}
+html,body{transition:background .25s,color .25s}
+.pill.sq{width:40px;padding:0;flex:none}
+.hbtns{display:flex;gap:8px;align-items:center}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 66px);inset-inline:0;margin:0 auto;width:max-content;max-width:80vw;z-index:40;background:var(--card2);color:var(--ink);border:1px solid var(--line);padding:8px 16px;border-radius:999px;font:600 13px var(--sans);opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .2s,transform .2s;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:none}
+.tabs{grid-template-columns:repeat(5,1fr)}
+.tpill{width:52px}
+.tab{font-size:11px}
+.xrow{background:var(--card);border-radius:20px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.xhead{display:flex;align-items:center;gap:10px}
+.xhead .si{width:34px;height:34px;border-radius:11px;background:var(--card2);display:grid;place-items:center;color:var(--acc2);flex:none}
+.xhead .xn{flex:1;min-width:0}
+.xhead .xn b{display:block;font:600 13.5px var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:start}
+.xhead .xn small{color:var(--mute);font-size:12px}
+.xhead .ib{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer}
+.xrow .inp{min-height:42px;background:var(--bg)}
+.xrow .inp input{height:40px;font-size:13px}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sess{display:none;align-items:center;gap:10px;background:rgba(239,123,115,.1);border:1px solid rgba(239,123,115,.3);border-radius:18px;padding:10px 14px;font-size:13px;color:var(--warn-ink)}
+.sess.on{display:flex}.sess span{flex:1}
+textarea.ta{width:100%;background:var(--card);border:1px solid transparent;border-radius:18px;padding:12px 14px;color:var(--ink);font:500 14px var(--sans);min-height:96px;resize:vertical;outline:0}
+textarea.ta:focus{border-color:rgba(217,119,87,.7)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-branch" viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+<symbol id="i-cloud-up" viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-fileplus" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15h6"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+<symbol id="i-th-amoled" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+<symbol id="i-th-dark" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+<symbol id="i-th-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+</defs></svg>
+<div class="wrap">
+<header>
+  <img class="logo" src="data:image/png;base64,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" alt="Git Pusher">
+  <h1>Git Pusher<small data-t="tag"></small></h1>
+  <div class="hbtns"><button class="pill sq" id="themeBtn" type="button" aria-label="theme"><svg class="ic" aria-hidden="true"><use href="#i-th-dark"/></svg></button><button class="pill" id="langBtn" type="button">EN</button></div>
+</header>
+
+<div class="toast" id="toast"></div>
+<main>
+<section class="page on" id="p1">
+  <div class="ph"><span class="pico"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span><div><h2 data-t="pAcc"></h2><p data-t="pAccS"></p></div></div>
+  <div class="card">
+    <div class="seg" id="tokType">
+      <button type="button" data-v="device" aria-pressed="true"><svg class="ic sm" aria-hidden="true"><use href="#i-gh"/></svg><span data-t="tkDev"></span></button>
+      <button type="button" data-v="classic" aria-pressed="false"><svg class="ic sm" aria-hidden="true"><use href="#i-key"/></svg><span>Classic</span></button>
+      <button type="button" data-v="fine" aria-pressed="false"><svg class="ic sm" aria-hidden="true"><use href="#i-shield"/></svg><span>Fine-grained</span></button>
+    </div>
+
+    <div class="box on" id="devBox">
+      <button class="pill white big" id="devBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-gh"/></svg><span data-t="devBtn"></span></button>
+      <div class="codebox" id="codeBox">
+        <small data-t="devCode"></small>
+        <div class="code" id="dcode" dir="ltr"></div>
+        <div class="row2">
+          <button class="pill" id="dcopy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="devCopy"></span></button>
+          <a class="pill white" id="dopen" href="https://github.com/login/device" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg><span data-t="devOpen"></span></a>
+        </div>
+        <div class="wait"><i class="spin"></i><span data-t="devWait"></span></div>
+        <button class="pill" id="dcancel" type="button"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span data-t="devCancel"></span></button>
+      </div>
+      <p class="hint err" id="devErr"></p>
+      <p class="hint" data-t="devS"></p>
+      <details id="cidBox"><summary><svg class="ic sm" aria-hidden="true"><use href="#i-key"/></svg><span data-t="cid"></span></summary>
+        <div class="field" style="margin-top:10px"><div class="inp"><svg class="ic lead" aria-hidden="true"><use href="#i-gh"/></svg><input id="cid" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Iv1.xxxxxxxxxxxxxxxx"></div></div>
+        <p data-t="cidS"></p>
+      </details>
+    </div>
+
+    <div class="box" id="tokBox">
+      <div class="field"><div class="inp"><svg class="ic lead" aria-hidden="true"><use href="#i-key"/></svg><input id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_xxxxxxxxxxxxxxxx"><button class="ib" id="eye" type="button" aria-label="show"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button></div></div>
+      <p class="hint" id="tokHint"></p>
+      <button class="pill white big" id="connect" type="button"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-t="connect"></span></button>
+      <details><summary><svg class="ic sm" aria-hidden="true"><use href="#i-shield"/></svg><span data-t="tokHelp"></span></summary><p id="tokHelpBody"></p></details>
+    </div>
+
+    <label class="sw"><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-lock"/></svg></span><div><span data-t="remember"></span><small data-t="rememberS"></small></div><input type="checkbox" id="remember" checked></label>
+    <div class="sess" id="sess"><span data-t="sessErr"></span><button class="pill" id="sessRetry" type="button"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span data-t="sessRetry"></span></button></div>
+    <div class="user" id="user"><img id="uav" alt=""><div><b id="uname"></b><small id="ulogin"></small></div><span class="badge" id="uscope"></span></div>
+    <button class="pill out" id="logout" type="button"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg><span data-t="logout"></span></button>
+  </div>
+  <button class="pill white big nx" type="button" data-go="2"><span data-t="next"></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+</section>
+
+<section class="page" id="p2">
+  <div class="ph"><span class="pico"><svg class="ic" aria-hidden="true"><use href="#i-branch"/></svg></span><div><h2 data-t="pRepo"></h2><p data-t="pRepoS"></p></div></div>
+  <div class="card">
+    <div class="field"><label id="repoLbl" data-t="repo"></label><div class="inp"><svg class="ic lead" aria-hidden="true"><use href="#i-folder"/></svg><input id="repo" placeholder="owner/repository" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ib" id="reload" type="button" aria-label="reload"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button></div><div class="newhint" id="newHint"></div><div class="rhead" id="rhead"><span id="rcount"></span></div><div class="sug on" id="sug"></div></div>
+    <label class="sw"><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg></span><div><span data-t="newRepo"></span><small data-t="newRepoS"></small></div><input type="checkbox" id="newRepo"></label>
+    <label class="sw" id="privRow" style="display:none"><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-lock"/></svg></span><div><span data-t="priv"></span></div><input type="checkbox" id="priv" checked></label>
+    <div class="field"><label data-t="branch"></label><div class="inp"><svg class="ic lead" aria-hidden="true"><use href="#i-branch"/></svg><input id="branch" value="main" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
+    <div class="field"><label data-t="msg"></label><div class="inp"><svg class="ic lead" aria-hidden="true"><use href="#i-msg"/></svg><input id="msg" autocomplete="off"></div></div>
+    <details><summary><svg class="ic sm" aria-hidden="true"><use href="#i-edit"/></svg><span data-t="adv"></span></summary>
+      <div class="row2" style="margin-top:10px"><div class="field"><label data-t="aname"></label><div class="inp"><input id="aname" autocomplete="off" placeholder="SSXL-Dev"></div></div>
+      <div class="field"><label data-t="amail"></label><div class="inp"><input id="amail" type="email" autocomplete="off" autocapitalize="off" placeholder="name@example.com"></div></div></div>
+      <p data-t="aS"></p></details>
+  </div>
+  <button class="pill white big nx" type="button" data-go="3"><span data-t="next"></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+</section>
+
+<section class="page" id="p3">
+  <div class="ph"><span class="pico"><svg class="ic" aria-hidden="true"><use href="#i-archive"/></svg></span><div><h2 data-t="pZip"></h2><p data-t="pZipS"></p></div></div>
+  <div class="card">
+    <label class="drop" id="drop"><svg class="ic xl" aria-hidden="true"><use href="#i-archive"/></svg><b id="dropT" data-t="pick"></b><span class="hint" data-t="pickS"></span><input type="file" id="zip" accept=".zip,application/zip,application/x-zip-compressed"></label>
+    <div class="chips" id="zinfo"></div>
+    <div class="files" id="flist"></div>
+    <button class="pill out2" id="zrm" type="button" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span data-t="zrm"></span></button>
+    <label class="sw"><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-folder"/></svg></span><div><span data-t="strip"></span><small data-t="stripS"></small></div><input type="checkbox" id="strip" checked></label>
+    <label class="sw"><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-filter"/></svg></span><div><span data-t="junk"></span><small data-t="junkS"></small></div><input type="checkbox" id="junk" checked></label>
+  </div>
+  <div class="ph" style="margin-top:6px"><span class="pico"><svg class="ic" aria-hidden="true"><use href="#i-fileplus"/></svg></span><div><h2 data-t="xTitle"></h2><p data-t="xHint"></p></div></div>
+  <div class="card">
+    <div class="btnrow"><button class="pill" id="xaddf" type="button"><svg class="ic" aria-hidden="true"><use href="#i-fileplus"/></svg><span data-t="xFiles"></span></button><button class="pill" id="xaddd" type="button"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span data-t="xFolder"></span></button></div>
+    <input type="file" id="xfiles" multiple hidden><input type="file" id="xdir" webkitdirectory hidden>
+    <div id="xlist" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+  <button class="pill white big nx" type="button" data-go="4"><span data-t="next"></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+</section>
+
+<section class="page" id="p4">
+  <div class="ph"><span class="pico"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg></span><div><h2 data-t="pTag"></h2><p data-t="pTagS"></p></div></div>
+  <div class="card">
+    <label class="sw"><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-tag"/></svg></span><div><span data-t="sendTag"></span><small data-t="sendTagS"></small></div><input type="checkbox" id="sendTag"></label>
+    <div class="box" id="tagBox">
+      <div class="field"><label data-t="tagName"></label><div class="inp"><svg class="ic lead" aria-hidden="true"><use href="#i-tag"/></svg><input id="tagName" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="v1.0.0"></div></div>
+      <p class="hint" data-t="tagOnlyHint"></p>
+      <label class="sw"><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-cloud-up"/></svg></span><div><span data-t="mkRel"></span><small data-t="mkRelS"></small></div><input type="checkbox" id="mkRel" checked></label>
+      <div class="box on" id="relBox">
+        <div class="field"><label data-t="relName"></label><div class="inp"><svg class="ic lead" aria-hidden="true"><use href="#i-edit"/></svg><input id="relName" autocomplete="off"></div></div>
+        <div class="field"><label data-t="relBody"></label><textarea class="ta" id="relBody"></textarea></div>
+        <label class="sw"><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-zap"/></svg></span><div><span data-t="pre"></span></div><input type="checkbox" id="pre"></label>
+        <label class="sw"><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-file"/></svg></span><div><span data-t="dr"></span></div><input type="checkbox" id="dr"></label>
+      </div>
+    </div>
+  </div>
+  <button class="pill white big nx" type="button" data-go="5"><span data-t="next"></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+</section>
+
+<section class="page" id="p5">
+  <div class="ph"><span class="pico"><svg class="ic" aria-hidden="true"><use href="#i-cloud-up"/></svg></span><div><h2 data-t="pPush"></h2><p data-t="pPushS"></p></div></div>
+  <div class="card sum">
+    <div><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-user"/></svg></span><small data-t="sAcc"></small><b id="sAcc"></b></div>
+    <div><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-branch"/></svg></span><small data-t="sRepo"></small><b id="sRepo"></b></div>
+    <div><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-archive"/></svg></span><small data-t="sFile"></small><b id="sFile"></b></div>
+    <div><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-msg"/></svg></span><small data-t="sMsg"></small><b id="sMsg"></b></div>
+    <div><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-tag"/></svg></span><small data-t="sTag"></small><b id="sTag"></b></div>
+  </div>
+  <div class="card">
+    <div class="modes" id="modes">
+      <button class="mode" type="button" data-v="force" aria-pressed="true"><span class="ic2"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></span><span><b data-t="mForce"></b><small data-t="mForceS"></small></span></button>
+      <button class="mode" type="button" data-v="update" aria-pressed="false"><span class="ic2"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></span><span><b data-t="mUpdate"></b><small data-t="mUpdateS"></small></span></button>
+      <button class="mode" type="button" data-v="add" aria-pressed="false"><span class="ic2"><svg class="ic" aria-hidden="true"><use href="#i-fileplus"/></svg></span><span><b data-t="mAdd"></b><small data-t="mAddS"></small></span></button>
+    </div>
+    <div class="warnbox on" id="forceWarn" data-t="forceWarn"></div>
+    <label class="sw" id="delRow" style="display:none"><span class="si"><svg class="ic sm" aria-hidden="true"><use href="#i-trash"/></svg></span><div><span data-t="del"></span><small data-t="delS"></small></div><input type="checkbox" id="del"></label>
+    <div class="plan" id="plan"><div class="chips" id="planChips"></div><pre id="planList"></pre></div>
+    <div class="actions"><button class="pill" id="preview" type="button" disabled><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span data-t="preview"></span></button><button class="pill white big" id="push" type="button" disabled><svg class="ic" aria-hidden="true"><use href="#i-cloud-up"/></svg><span id="pushLbl"></span></button></div>
+  </div>
+  <section class="card prog" id="prog">
+    <div class="stat"><span id="pstat"></span><span id="ppct">0%</span></div>
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="log" id="log"></div>
+    <div class="result" id="result"></div>
+  </section>
+  <footer data-t="foot"></footer>
+</section>
+</main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="msheet"><span class="mico" id="mIco"><svg class="ic" aria-hidden="true"><use href="#i-warn"/></svg></span><h3 id="mTitle"></h3><p id="mText"></p><div class="mact"><button class="pill" id="mNo" type="button"></button><button class="pill danger" id="mYes" type="button"></button></div></div></div>
+<nav class="tabs" id="tabs">
+  <button class="tab on" type="button" data-n="1" aria-selected="true"><span class="tpill"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><b class="dot"><svg class="ic xs" aria-hidden="true"><use href="#i-check"/></svg></b></span><span data-t="tAcc"></span></button>
+  <button class="tab" type="button" data-n="2" aria-selected="false"><span class="tpill"><svg class="ic" aria-hidden="true"><use href="#i-branch"/></svg><b class="dot"><svg class="ic xs" aria-hidden="true"><use href="#i-check"/></svg></b></span><span data-t="tRepo"></span></button>
+  <button class="tab" type="button" data-n="3" aria-selected="false"><span class="tpill"><svg class="ic" aria-hidden="true"><use href="#i-archive"/></svg><b class="dot"><svg class="ic xs" aria-hidden="true"><use href="#i-check"/></svg></b></span><span data-t="tZip"></span></button>
+  <button class="tab" type="button" data-n="4" aria-selected="false"><span class="tpill"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><b class="dot"><svg class="ic xs" aria-hidden="true"><use href="#i-check"/></svg></b></span><span data-t="tTag"></span></button>
+  <button class="tab" type="button" data-n="5" aria-selected="false"><span class="tpill"><svg class="ic" aria-hidden="true"><use href="#i-cloud-up"/></svg><b class="dot"><svg class="ic xs" aria-hidden="true"><use href="#i-check"/></svg></b></span><span data-t="tPush"></span></button>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var S = {
+    ar: {
+      tag: 'ارفع مشاريعك إلى GitHub من ملف zip', tabLogin: 'تسجيل الدخول', logout: 'تسجيل الخروج ومسح التوكن', authClassic: 'إنشاء توكن كلاسيك جديد', authFine: 'إنشاء توكن محدد (Fine-grained) جديد', authS: 'اختر نوع التوكن: يفتح GitHub، سجّل الدخول بحسابك ثم اضغط Generate token وانسخ التوكن وارجع إلى هنا، وسيُلصق ويتصل تلقائيًا إن سمح المتصفح، وإلا الصقه في الخانة أدناه. GitHub لا يقبل كلمة المرور مباشرة في الـ API، لذلك الدخول يتم في صفحة GitHub نفسها.', authWait: 'بانتظار نسخ التوكن من GitHub…', authPaste: 'انسخ التوكن ثم ارجع هنا، أو الصقه في الخانة أدناه.', authGot: 'تم لصق التوكن', s1: 'الحساب', s2: 'المستودع', s3: 'ملف المشروع', s4: 'طريقة الرفع',
+      tokHintClassic: 'التوكن الكلاسيكي يبدأ بـ ghp_ ويحتاج صلاحية repo.', tokHintFine: 'التوكن المحدد (Fine-grained) يبدأ بـ github_pat_ ويحتاج Contents: Read and write على المستودع.',
+      remember: 'تذكّر التوكن', rememberS: 'يُحفظ على هذا الجهاز فقط', connect: 'اتصال بـ GitHub', connected: 'متصل', reconnect: 'إعادة الاتصال',
+      tokHelp: 'كيف أنشئ توكن؟', tokHelpClassic: 'GitHub ← Settings ← Developer settings ← Personal access tokens ← Tokens (classic) ← Generate new token ← فعّل repo.', tokHelpFine: 'GitHub ← Settings ← Developer settings ← Fine-grained tokens ← Generate ← اختر المستودعات ← Permissions: Contents = Read and write (و Metadata = Read).',
+      adv: 'خيارات متقدمة: اسم وبريد صاحب الـ commit', aname: 'الاسم (اختياري)', amail: 'البريد (اختياري)', aS: 'اتركهما فارغين وسيُستخدم حسابك على GitHub تلقائيًا. البريد غير مطلوب.', repo: 'المستودع (owner/name)', newRepo: 'إنشاء مستودع جديد', newRepoS: 'يُنشأ تلقائيًا عند الرفع (يحتاج صلاحية إنشاء)', priv: 'مستودع خاص', branch: 'الفرع', msg: 'رسالة الـ commit',
+      pick: 'اختر ملف .zip', pickS: 'أو أفلته هنا', files: 'ملف', skipped: 'مُتجاهَل', root: 'المجلد الجذر', rootStripped: 'أُزيل المجلد الجذر',
+      mForce: 'رفع إجباري (Force)', mForceS: 'يستبدل محتوى الفرع كله بـ commit واحد جديد. يمسح التاريخ القديم.',
+      mUpdate: 'تحديث ذكي (Update)', mUpdateS: 'يرفع الملفات المتغيرة والجديدة فقط، ويحافظ على التاريخ.',
+      mAdd: 'إضافة ملفات جديدة (Add)', mAddS: 'يضيف الملفات غير الموجودة فقط ولا يعدّل ولا يحذف شيئًا.',
+      forceWarn: 'تنبيه: الرفع الإجباري يحذف تاريخ الـ commits السابق في هذا الفرع.', del: 'حذف الملفات غير الموجودة في الـ zip', delS: 'ملفات المستودع التي ليست في الملف ستُحذف',
+      strip: 'إزالة المجلد الجذر تلقائيًا', stripS: 'إذا كانت كل الملفات داخل مجلد واحد', junk: 'تجاهل الملفات غير اللازمة', junkS: '.git و node_modules و __MACOSX و .DS_Store',
+      preview: 'معاينة', push: 'ارفع الآن', foot: 'التوكن لا يغادر جهازك إلا إلى api.github.com',
+      errToken: 'أدخل التوكن أولًا', errRepo: 'أدخل المستودع بصيغة owner/name', errZip: 'اختر ملف zip', confirmForce: 'الرفع الإجباري سيمسح تاريخ الفرع. متابعة؟',
+      reading: 'قراءة الـ zip…', hashing: 'مقارنة الملفات…', uploading: 'رفع الملفات', treeing: 'بناء الشجرة…', committing: 'إنشاء الـ commit…', updating: 'تحديث الفرع…', done: 'تم الرفع بنجاح',
+      nothing: 'لا يوجد ما يُرفع: كل الملفات مطابقة.', added: 'جديد', modified: 'معدَّل', removed: 'محذوف', same: 'مطابق', commit: 'الـ commit', open: 'افتح على GitHub',
+      scopeWarn: 'ينقصه صلاحية repo', invalidTok: 'التوكن غير صالح', created: 'تم إنشاء المستودع', initRepo: 'تهيئة مستودع فارغ…', branchNew: 'الفرع غير موجود: سيُنشأ',
+      tAcc: 'الحساب', tRepo: 'المستودع', tZip: 'الملف', tPush: 'الرفع', next: 'التالي',
+      pAcc: 'سجّل الدخول', pAccS: 'اربط حسابك على GitHub', pRepo: 'أين سيُرفع؟', pRepoS: 'المستودع والفرع ورسالة الـ commit', pZip: 'اختر المشروع', pZipS: 'ملف مضغوط بصيغة .zip', pPush: 'ارفع المشروع', pPushS: 'اختر طريقة الرفع ثم اضغط ارفع',
+      tkDev: 'حساب GitHub', devBtn: 'تسجيل الدخول بحساب GitHub', devS: 'سيظهر كود من 8 أحرف (مثل ABCD-1234). افتح صفحة GitHub، أدخله ووافق، وسيرتبط حسابك تلقائيًا بدون كتابة توكن.',
+      devCode: 'الكود', devCopy: 'نسخ الكود', devOpen: 'افتح GitHub', devWait: 'بانتظار موافقتك على GitHub…', devCancel: 'إلغاء', devCopied: 'تم نسخ الكود',
+      cid: 'Client ID (مرة واحدة)', cidS: 'GitHub ← Settings ← Developer settings ← OAuth Apps ← New OAuth App. ضع أي رابط في Homepage وCallback، وفعّل Enable Device Flow، ثم انسخ Client ID هنا. هو ليس سريًا.',
+      devNeedCid: 'ضع Client ID أولًا', devNet: 'تعذّر الاتصال بـ GitHub. الدخول بالكود يعمل داخل التطبيق فقط، وفي المتصفح استخدم التوكن (Classic أو Fine-grained).', devExpired: 'انتهت صلاحية الكود. حاول من جديد.', devDenied: 'رُفض الطلب على GitHub.',
+      msgPh: 'اكتب رسالتك هنا', sAcc: 'الحساب', sRepo: 'المستودع', sFile: 'الملف', sMsg: 'الرسالة', sAuto: 'تلقائية', cfTitle: 'تأكيد الرفع الإجباري', cfBody: 'سيُستبدل محتوى الفرع كله بـ commit واحد جديد، ولن يمكن استرجاع التاريخ القديم.', cfOk: 'ارفع رغم ذلك', cfNo: 'إلغاء', okBtn: 'حسنًا', noteTitle: 'تنبيه', repoNew: 'اسم المستودع الجديد', repoNewPh: 'اختر اسم مستودعك', repoNewHint: 'سيُنشأ باسم', repoExists: 'يوجد عندك مستودع بهذا الاسم، اختر اسمًا آخر', myRepos: 'مستودعاتك', repoSignIn: 'سجّل الدخول لتظهر مستودعاتك هنا', repoNone: 'لا توجد نتائج', repoLoad: 'جارٍ التحميل…', tTag: 'التاغ', tZip: 'الملفات', pTag: 'تاغ وإصدار', pTagS: 'أرسل تاغًا وحده أو مع الملفات', sendTag: 'إرسال تاغ', sendTagS: 'وحده أو مع الملفات', tagName: 'اسم التاغ', tagOnlyHint: 'بدون ملفات: يُوسَم آخر commit في الفرع ولا يُرفع شيء.', mkRel: 'إنشاء Release أيضًا', mkRelS: 'صفحة إصدار بعنوان ووصف', relName: 'عنوان الإصدار', relBody: 'وصف الإصدار', pre: 'إصدار تجريبي', dr: 'مسودة', errTag: 'اسم التاغ غير صالح', tagExists: 'التاغ موجود مسبقًا', tagNewRepo: 'المستودع الجديد لا يحتوي commit لوسمه: أضف ملفات', branchMissing: 'الفرع غير موجود أو فارغ', tagging: 'إرسال التاغ…', tagSent: 'تم إرسال التاغ', relFail: 'تعذّر إنشاء الإصدار (الرفع نفسه نجح)', pushTag: 'أرسل التاغ فقط', sTag: 'التاغ', tNo: 'بلا تاغ', xTitle: 'إضافة ملفات ومجلدات', xHint: 'تُضاف فوق الـ zip أو تُرفع وحدها', xFiles: 'ملفات', xFolder: 'مجلد', xTarget: 'المسار في المستودع (اختياري)، مثل docs/', zrm: 'إزالة ملف zip', th_amoled: 'AMOLED', th_dark: 'داكن', th_light: 'فاتح', sessErr: 'تعذّر استعادة الجلسة المحفوظة', sessRetry: 'إعادة المحاولة', fileBig: 'ملف كبير جدًا', nothingToSend: 'لا شيء للإرسال: أضف ملفات أو تاغًا'
+    },
+    en: {
+      tag: 'Push your projects to GitHub from a zip', tabLogin: 'Login', logout: 'Log out and clear token', authClassic: 'Create a New Classic Token', authFine: 'Create a New Fine-Grained Token', authS: 'Pick a token type: GitHub opens, sign in with your account, press Generate token, copy it and come back. It is pasted and connected automatically when the browser allows it, otherwise paste it in the field below. GitHub does not accept a password directly in its API, so sign-in happens on the GitHub page itself.', authWait: 'Waiting for you to copy the token from GitHub…', authPaste: 'Copy the token, then come back here, or paste it in the field below.', authGot: 'Token pasted', s1: 'Account', s2: 'Repository', s3: 'Project file', s4: 'Upload method',
+      tokHintClassic: 'Classic tokens start with ghp_ and need the repo scope.', tokHintFine: 'Fine-grained tokens start with github_pat_ and need Contents: Read and write on the repository.',
+      remember: 'Remember token', rememberS: 'Stored on this device only', connect: 'Connect to GitHub', connected: 'Connected', reconnect: 'Reconnect',
+      tokHelp: 'How do I create a token?', tokHelpClassic: 'GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token → tick repo.', tokHelpFine: 'GitHub → Settings → Developer settings → Fine-grained tokens → Generate → pick repositories → Permissions: Contents = Read and write (and Metadata = Read).',
+      adv: 'Advanced: commit author name and email', aname: 'Name (optional)', amail: 'Email (optional)', aS: 'Leave them empty and your GitHub account is used automatically. Email is not required.', repo: 'Repository (owner/name)', newRepo: 'Create a new repository', newRepoS: 'Created automatically on push (needs permission)', priv: 'Private repository', branch: 'Branch', msg: 'Commit message',
+      pick: 'Choose a .zip file', pickS: 'or drop it here', files: 'files', skipped: 'skipped', root: 'Root folder', rootStripped: 'Root folder removed',
+      mForce: 'Force push', mForceS: 'Replaces the whole branch with one fresh commit. Old history is erased.',
+      mUpdate: 'Smart update', mUpdateS: 'Uploads only changed and new files and keeps the history.',
+      mAdd: 'Add new files only', mAddS: 'Adds files that do not exist yet. Never edits or deletes anything.',
+      forceWarn: 'Heads up: force push erases the previous commit history of this branch.', del: 'Delete files missing from the zip', delS: 'Repository files not in the zip will be removed',
+      strip: 'Remove root folder automatically', stripS: 'When every file sits inside one folder', junk: 'Ignore junk files', junkS: '.git, node_modules, __MACOSX, .DS_Store',
+      preview: 'Preview', push: 'Push now', foot: 'Your token only ever goes to api.github.com',
+      errToken: 'Enter your token first', errRepo: 'Enter the repository as owner/name', errZip: 'Choose a zip file', confirmForce: 'Force push will erase the branch history. Continue?',
+      reading: 'Reading zip…', hashing: 'Comparing files…', uploading: 'Uploading files', treeing: 'Building tree…', committing: 'Creating commit…', updating: 'Updating branch…', done: 'Pushed successfully',
+      nothing: 'Nothing to push: every file is identical.', added: 'added', modified: 'modified', removed: 'removed', same: 'unchanged', commit: 'Commit', open: 'Open on GitHub',
+      scopeWarn: 'missing the repo scope', invalidTok: 'Invalid token', created: 'Repository created', initRepo: 'Initialising empty repository…', branchNew: 'Branch does not exist: it will be created',
+      tAcc: 'Account', tRepo: 'Repository', tZip: 'File', tPush: 'Push', next: 'Next',
+      pAcc: 'Sign in', pAccS: 'Link your GitHub account', pRepo: 'Where to push?', pRepoS: 'Repository, branch and commit message', pZip: 'Pick the project', pZipS: 'A .zip archive', pPush: 'Push the project', pPushS: 'Choose a method, then push',
+      tkDev: 'GitHub', devBtn: 'Sign in with GitHub', devS: 'You get an 8-character code (like ABCD-1234). Open the GitHub page, enter it and approve. Your account links automatically, no token to type.',
+      devCode: 'Code', devCopy: 'Copy code', devOpen: 'Open GitHub', devWait: 'Waiting for you to approve on GitHub…', devCancel: 'Cancel', devCopied: 'Code copied',
+      cid: 'Client ID (one time)', cidS: 'GitHub → Settings → Developer settings → OAuth Apps → New OAuth App. Put any URL in Homepage and Callback, tick Enable Device Flow, then copy the Client ID here. It is not a secret.',
+      devNeedCid: 'Enter the Client ID first', devNet: 'Could not reach GitHub. Code sign-in works inside the app only; in a browser use a token (Classic or Fine-grained).', devExpired: 'The code expired. Try again.', devDenied: 'The request was denied on GitHub.',
+      msgPh: 'Write your message here', sAcc: 'Account', sRepo: 'Repository', sFile: 'File', sMsg: 'Message', sAuto: 'automatic', cfTitle: 'Confirm force push', cfBody: 'The whole branch will be replaced with one new commit. The old history cannot be recovered.', cfOk: 'Push anyway', cfNo: 'Cancel', okBtn: 'OK', noteTitle: 'Notice', repoNew: 'New repository name', repoNewPh: 'Choose your repository name', repoNewHint: 'Will be created as', repoExists: 'You already have a repository with this name, pick another', myRepos: 'Your repositories', repoSignIn: 'Sign in to see your repositories here', repoNone: 'No results', repoLoad: 'Loading…', tTag: 'Tag', tZip: 'Files', pTag: 'Tag & release', pTagS: 'Send a tag alone or with files', sendTag: 'Send a tag', sendTagS: 'On its own or with files', tagName: 'Tag name', tagOnlyHint: 'Without files: the latest commit of the branch is tagged and nothing is pushed.', mkRel: 'Also create a Release', mkRelS: 'A release page with title and notes', relName: 'Release title', relBody: 'Description', pre: 'Pre-release', dr: 'Draft', errTag: 'Invalid tag name', tagExists: 'Tag already exists', tagNewRepo: 'A new repository has no commit to tag: add files', branchMissing: 'Branch not found or empty', tagging: 'Sending tag…', tagSent: 'Tag sent', relFail: 'Release failed (the push itself succeeded)', pushTag: 'Send tag only', sTag: 'Tag', tNo: 'No tag', xTitle: 'Add files and folders', xHint: 'Added on top of the zip, or pushed alone', xFiles: 'Files', xFolder: 'Folder', xTarget: 'Path in the repository (optional), e.g. docs/', zrm: 'Remove zip', th_amoled: 'AMOLED', th_dark: 'Dark', th_light: 'Light', sessErr: 'Could not restore the saved session', sessRetry: 'Retry', fileBig: 'File too large', nothingToSend: 'Nothing to send: add files or a tag'
+    }
+  };
+  var lang = 'ar', token = '', user = null, entries = null, zipName = '', busy = false;
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } return null; }
+  function T(k) { return (S[lang] && S[lang][k]) || k; }
+  function applyLang() {
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T(e.getAttribute('data-t')); });
+    $('langBtn').textContent = lang === 'ar' ? 'EN' : 'AR'; refreshTokUI(); if (typeof updateRepoMode === 'function') updateRepoMode(); if (typeof renderExtras === 'function') { renderExtras(); updateButtons(); } ls('gp_lang', lang);
+    $('msg').placeholder = T('msgPh'); renderSummary();
+    if (entries) showZip();
+  }
+  function defMsg() { return 'Update via Git Pusher ' + new Date().toISOString().slice(0, 16).replace('T', ' '); }
+  var tokType = 'device', tokVals = { classic: '', fine: '', device: '' }, repoBackup = '';
+  function refreshTokUI() {
+    var dev = tokType === 'device', ty = tokType === 'fine' ? 'fine' : 'classic';
+    $('devBox').classList.toggle('on', dev); $('tokBox').classList.toggle('on', !dev);
+    $('tokHint').textContent = T(ty === 'classic' ? 'tokHintClassic' : 'tokHintFine');
+    $('tokHelpBody').textContent = T(ty === 'classic' ? 'tokHelpClassic' : 'tokHelpFine');
+    $('tok').placeholder = ty === 'classic' ? 'ghp_xxxxxxxxxxxxxxxx' : 'github_pat_xxxxxxxxxxxx';
+  }
+
+  var mode = 'force', waiting = false;
+  var TOKRE = /^(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gho_[A-Za-z0-9]{20,})$/;
+
+  function log(t, c) { var l = $('log'), d = document.createElement('div'); if (c) d.className = c; d.textContent = t; l.appendChild(d); l.scrollTop = l.scrollHeight; }
+  function prog(p, txt) { $('prog').classList.add('on'); $('pbar').style.width = Math.max(0, Math.min(100, p)) + '%'; $('ppct').textContent = Math.round(p) + '%'; if (txt) $('pstat').textContent = txt; }
+  function showResult(html, err) { var r = $('result'); r.className = 'result on' + (err ? ' err' : ''); r.innerHTML = ''; if (typeof html === 'string') r.textContent = html; else r.appendChild(html); }
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function api(method, path, body, raw) {
+    var tries = 0;
+    for (;;) {
+      var res;
+      try {
+        res = await fetch(path.indexOf('http') === 0 ? path : 'https://api.github.com' + path, { method: method, headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+      } catch (e) { if (++tries < 4) { await sleep(800 * tries); continue; } throw new Error('Network error: ' + e.message); }
+      if (res.status >= 500 && ++tries < 4) { await sleep(900 * tries); continue; }
+      if ((res.status === 403 || res.status === 429) && ++tries < 4 && (res.headers.get('retry-after') || res.headers.get('x-ratelimit-remaining') === '0')) { await sleep(Math.min(20000, (+res.headers.get('retry-after') || 5) * 1000)); continue; }
+      var data = null; try { data = await res.json(); } catch (e) { }
+      if (raw) return { status: res.status, data: data, headers: res.headers, ok: res.ok };
+      if (!res.ok) { var er = new Error((data && data.message) || ('HTTP ' + res.status)); er.status = res.status; throw er; }
+      return data;
+    }
+  }
+
+  function sha1js(u8) {
+    var h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0, l = u8.length, nb = ((l + 9 + 63) >> 6) << 6, b = new Uint8Array(nb); b.set(u8); b[l] = 0x80;
+    var dv = new DataView(b.buffer); dv.setUint32(nb - 4, (l * 8) >>> 0); dv.setUint32(nb - 8, Math.floor(l / 0x20000000)); var w = new Uint32Array(80), i, j;
+    function rol(x, n) { return (x << n) | (x >>> (32 - n)); }
+    for (i = 0; i < nb; i += 64) {
+      for (j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4); for (j = 16; j < 80; j++) w[j] = rol(w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16], 1);
+      var a = h0, bb = h1, c = h2, d = h3, e = h4, f, k, t;
+      for (j = 0; j < 80; j++) { if (j < 20) { f = (bb & c) | (~bb & d); k = 0x5A827999; } else if (j < 40) { f = bb ^ c ^ d; k = 0x6ED9EBA1; } else if (j < 60) { f = (bb & c) | (bb & d) | (c & d); k = 0x8F1BBCDC; } else { f = bb ^ c ^ d; k = 0xCA62C1D6; } t = (rol(a, 5) + f + e + k + w[j]) >>> 0; e = d; d = c; c = rol(bb, 30) >>> 0; bb = a; a = t; }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + bb) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
+    }
+    return [h0, h1, h2, h3, h4].map(function (x) { return ('00000000' + x.toString(16)).slice(-8); }).join('');
+  }
+  async function blobSha(u8) {
+    var head = new TextEncoder().encode('blob ' + u8.length + '\0'), all = new Uint8Array(head.length + u8.length); all.set(head); all.set(u8, head.length);
+    if (window.crypto && crypto.subtle) { var d = await crypto.subtle.digest('SHA-1', all); return Array.prototype.map.call(new Uint8Array(d), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+    return sha1js(all);
+  }
+  function b64(u8) { var s = '', i, CH = 0x8000; for (i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); return btoa(s); }
+
+  async function readZip(file) {
+    var buf = await file.arrayBuffer(), dv = new DataView(buf), n = buf.byteLength, i, eocd = -1;
+    for (i = n - 22; i >= Math.max(0, n - 22 - 65535); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('Not a valid zip file');
+    var count = dv.getUint16(eocd + 10, true), cdOff = dv.getUint32(eocd + 16, true);
+    if ((count === 0xFFFF || cdOff === 0xFFFFFFFF) && eocd >= 20 && dv.getUint32(eocd - 20, true) === 0x07064b50) {
+      var z64 = Number(dv.getBigUint64(eocd - 20 + 8, true)); if (dv.getUint32(z64, true) === 0x06064b50) { count = Number(dv.getBigUint64(z64 + 32, true)); cdOff = Number(dv.getBigUint64(z64 + 48, true)); }
+    }
+    var out = [], p = cdOff, dec = new TextDecoder('utf-8');
+    for (i = 0; i < count; i++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('Corrupt zip directory');
+      var made = dv.getUint16(p + 4, true), flags = dv.getUint16(p + 8, true), method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), ext = dv.getUint32(p + 38, true), off = dv.getUint32(p + 42, true);
+      var name = dec.decode(new Uint8Array(buf, p + 46, nl)), q = p + 46 + nl, qe = q + el;
+      while (q + 4 <= qe) { var id = dv.getUint16(q, true), sz = dv.getUint16(q + 2, true), r = q + 4; if (id === 1) { if (usize === 0xFFFFFFFF) { usize = Number(dv.getBigUint64(r, true)); r += 8; } if (csize === 0xFFFFFFFF) { csize = Number(dv.getBigUint64(r, true)); r += 8; } if (off === 0xFFFFFFFF) { off = Number(dv.getBigUint64(r, true)); r += 8; } } q += 4 + sz; }
+      var unix = (made >> 8) === 3 ? (ext >>> 16) : 0;
+      out.push({ raw: name, dir: name.charAt(name.length - 1) === '/', method: method, csize: csize, usize: usize, off: off, flags: flags, unix: unix });
+      p += 46 + nl + el + cl;
+    }
+    out.forEach(function (e) {
+      e.data = async function () {
+        if (e.flags & 1) throw new Error('Encrypted zip is not supported');
+        var lh = e.off; if (dv.getUint32(lh, true) !== 0x04034b50) throw new Error('Bad local header: ' + e.raw);
+        var start = lh + 30 + dv.getUint16(lh + 26, true) + dv.getUint16(lh + 28, true), chunk = new Uint8Array(buf, start, e.csize);
+        if (e.method === 0) return chunk;
+        if (e.method !== 8) throw new Error('Unsupported compression (' + e.method + ') in ' + e.raw);
+        if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot unzip (update your browser)');
+        var ab = await new Response(new Blob([chunk]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+        return new Uint8Array(ab);
+      };
+    });
+    return out;
+  }
+  var JUNK = /(^|\/)(\.git|node_modules|__MACOSX)(\/|$)|(^|\/)(\.DS_Store|Thumbs\.db)$/;
+  function buildFileList() {
+    var list = [], skipped = 0, rootName = '';
+    (entries || []).forEach(function (e) {
+      if (e.dir) return;
+      var pth = e.raw.replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/^\/+/, '');
+      if (!pth || pth.split('/').indexOf('..') >= 0) { skipped++; return; }
+      if ($('junk').checked && JUNK.test(pth)) { skipped++; return; }
+      list.push({ path: pth, e: e });
+    });
+    if ($('strip').checked && list.length) {
+      var first = list[0].path.split('/')[0];
+      if (list.every(function (f) { return f.path.indexOf('/') > 0 && f.path.split('/')[0] === first; })) { rootName = first; list.forEach(function (f) { f.path = f.path.slice(first.length + 1); }); }
+    }
+    var idx = {}; list.forEach(function (f, i) { idx[f.path] = i; });
+    extras.forEach(function (x) {
+      var tp = (x.target || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+      x.files.forEach(function (f) {
+        var rel = f.rel; if (x.kind === 'folder') { if ($('junk').checked && JUNK.test(rel)) { skipped++; return; } rel = x.name + '/' + rel; }
+        var pth = (tp ? tp + '/' : '') + rel; if (pth.split('/').indexOf('..') >= 0 || !pth) return;
+        var it = { path: pth, e: { usize: f.size, unix: 0, data: f.data, raw: pth, dir: false } };
+        if (idx[pth] !== undefined) list[idx[pth]] = it; else { idx[pth] = list.length; list.push(it); }
+      });
+    });
+    return { list: list, skipped: skipped, root: rootName };
+  }
+  function fmt(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+  function showZip() {
+    var b = buildFileList(), tot = 0, h = $('zinfo'); b.list.forEach(function (f) { tot += f.e.usize; }); h.innerHTML = '';
+    function chip(t, c) { var s = document.createElement('span'); s.className = 'chip' + (c ? ' ' + c : ''); s.textContent = t; h.appendChild(s); }
+    chip(zipName, 'acc'); chip(b.list.length + ' ' + T('files')); chip(fmt(tot)); if (b.skipped) chip(b.skipped + ' ' + T('skipped'));
+    if (b.root) chip(T('rootStripped') + ': ' + b.root);
+    var f = $('flist'); f.className = 'files on'; f.textContent = b.list.slice(0, 300).map(function (x) { return x.path; }).join('\n') + (b.list.length > 300 ? '\n… +' + (b.list.length - 300) : '');
+    $('dropT').textContent = zipName; $('zrm').style.display = ''; refreshFiles();
+  }
+  async function loadZip(file) {
+    if (!file) return; zipName = file.name; $('plan').classList.remove('on');
+    try { entries = await readZip(file); showZip(); } catch (e) { entries = null; $('zinfo').innerHTML = ''; showResult(e.message, true); $('prog').classList.add('on'); }
+  }
+
+  async function connect(fromUser) {
+    var t = tokType === 'device' ? tokVals.device : $('tok').value.trim(); if (!t) { if (fromUser === true) note(T('errToken')); return; }
+    if (tokType !== 'device') tokVals[tokType] = t; var myType = tokType;
+    token = t; $('connect').disabled = true; $('sess').classList.remove('on');
+    try {
+      var r = await api('GET', '/user', null, true);
+      if (!r.ok) throw new Error(r.status === 401 ? T('invalidTok') : (r.data && r.data.message) || 'HTTP ' + r.status);
+      if (myType !== tokType) { $('connect').disabled = false; return; }
+      user = r.data; var sc = r.headers.get('x-oauth-scopes'); $('user').classList.add('on'); $('uav').src = user.avatar_url; $('uname').textContent = user.name || user.login; $('ulogin').textContent = '@' + user.login;
+      var bd = $('uscope'); if (sc !== null && !/(^|,\s*)(repo|public_repo)(,|$)/.test(sc)) { bd.textContent = T('scopeWarn'); bd.className = 'badge warn'; } else { bd.textContent = T('connected'); bd.className = 'badge'; }
+      $('connect').textContent = T('reconnect'); mark(1, true); $('logout').classList.add('on');
+      if ($('remember').checked) { ls('gp_tok_' + myType, t); ls('gp_type', myType); } else { ls('gp_tok_' + myType, null); }
+      loadRepos(); if (fromUser === true) goTab(2);
+    } catch (e) { user = null; $('user').classList.remove('on'); if (fromUser === true) note(e.message); else if (e.status === 401) { ls('gp_tok_' + myType, null); tokVals[myType] = ''; if (myType !== 'device') $('tok').value = ''; token = ''; } else $('sess').classList.add('on'); }
+    $('connect').disabled = false; updateButtons();
+  }
+  function resetAccount() {
+    token = ''; user = null; allRepos = []; waiting = false;
+    $('user').classList.remove('on'); $('logout').classList.remove('on'); mark(1, false); $('sess').classList.remove('on');
+    $('connect').textContent = T('connect'); renderRepoList(); updateButtons();
+  }
+  function logout() {
+    ls('gp_tok_' + tokType, null); tokVals[tokType] = ''; $('tok').value = ''; $('tok').type = 'password'; devCancel(); resetAccount();
+  }
+  function switchType(t) {
+    if (t === tokType) return;
+    if (tokType !== 'device') tokVals[tokType] = $('tok').value.trim();
+    tokType = t; ls('gp_type', t); devCancel();
+    document.querySelectorAll('#tokType button').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-v') === t ? 'true' : 'false'); });
+    $('tok').value = t === 'device' ? '' : tokVals[t]; $('tok').type = 'password'; refreshTokUI(); resetAccount();
+    if (tokVals[t]) connect();
+  }
+
+  var allRepos = [];
+  async function loadRepos() {
+    var page, all = []; waitingRepos = true; renderRepoList();
+    try {
+      for (page = 1; page <= 5; page++) { var r = await api('GET', '/user/repos?per_page=100&sort=pushed&page=' + page); all = all.concat(r); if (r.length < 100) break; }
+      allRepos = all.map(function (x) { return { n: x.full_name, p: !!x.private }; });
+    } catch (e) { }
+    waitingRepos = false; renderRepoList();
+  }
+  function renderRepoList() {
+    var box = $('sug'), q = $('repo').value.trim().toLowerCase().replace(/^https?:\/\/github\.com\//, ''), cur = q;
+    box.innerHTML = '';
+    if ($('newRepo').checked) return;
+    if (!user) { box.appendChild(el('div', 'rempty', T('repoSignIn'))); $('rcount').textContent = T('myRepos'); return; }
+    var list = allRepos.filter(function (x) { return !q || x.n.toLowerCase().indexOf(q) >= 0; });
+    $('rcount').textContent = T('myRepos') + ' · ' + allRepos.length;
+    if (!list.length) { box.appendChild(el('div', 'rempty', allRepos.length || !waitingRepos ? T('repoNone') : T('repoLoad'))); return; }
+    list.slice(0, 100).forEach(function (x) {
+      var b = el('button', 'rrow' + (x.n.toLowerCase() === cur ? ' sel' : '')), i = x.n.indexOf('/'), nm = el('span', 'rn');
+      b.type = 'button'; b.innerHTML = '<svg class="ic sm"><use href="#i-' + (x.p ? 'lock' : 'folder') + '"/></svg>';
+      nm.appendChild(el('i', '', x.n.slice(0, i + 1))); nm.appendChild(document.createTextNode(x.n.slice(i + 1))); b.appendChild(nm);
+      if (x.n.toLowerCase() === cur) b.insertAdjacentHTML('beforeend', '<svg class="ic sm" style="color:var(--acc2)"><use href="#i-check"/></svg>');
+      b.onclick = function () { $('repo').value = x.n; mark(2, true); renderRepoList(); onRepoChange(); };
+      box.appendChild(b);
+    });
+  }
+  var waitingRepos = false;
+  function updateRepoMode_hint() { if ($('newRepo').checked) { var v = $('repo').value.trim().split('/').pop(); $('newHint').textContent = T('repoNewHint') + '  ' + (user ? user.login : '…') + '/' + (v || '…'); } }
+  function updateRepoMode() {
+    var nr = $('newRepo').checked;
+    $('repoLbl').textContent = T(nr ? 'repoNew' : 'repo'); $('repo').placeholder = nr ? T('repoNewPh') : 'owner/repository';
+    $('reload').style.display = nr ? 'none' : ''; $('rhead').style.display = nr ? 'none' : ''; $('sug').style.display = nr ? 'none' : '';
+    $('newHint').style.display = nr ? 'block' : 'none'; $('privRow').style.display = nr ? '' : 'none';
+    var v = $('repo').value.trim().split('/').pop(); $('newHint').textContent = T('repoNewHint') + '  ' + (user ? user.login : '…') + '/' + (v || '…');
+    renderRepoList();
+  }
+
+  function parseRepo() {
+    var v = $('repo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
+    if (!v) return null; var p = v.split('/'); if (p.length === 1) return user ? { owner: user.login, name: p[0] } : null; return p.length === 2 && p[0] && p[1] ? { owner: p[0], name: p[1] } : null;
+  }
+  async function onRepoChange() {
+    if (!user || $('newRepo').checked) return; var r = parseRepo(); if (!r) return;
+    try { var d = await api('GET', '/repos/' + r.owner + '/' + r.name); if (!$('branch').dataset.touched) $('branch').value = d.default_branch || 'main'; } catch (e) { }
+  }
+  function hasFiles() { return buildFileList().list.length > 0; }
+  function tagOk() { return $('sendTag').checked && validTag($('tagName').value.trim()); }
+  function updateButtons() {
+    var hf = hasFiles(), ok = !!user && (hf || tagOk()) && !busy; $('push').disabled = !ok; $('preview').disabled = !(!!user && hf && !busy) || mode === 'force';
+    $('pushLbl').textContent = (!hf && $('sendTag').checked) ? T('pushTag') : T('push');
+  }
+  function validTag(t) {
+    if (!t || t === '@') return false;
+    if (/[\x00-\x20\x7f~^:?*\[\\]|\.\.|@\{|\/\/|^[-\/]|[\/.]$/.test(t)) return false;
+    return t.split('/').every(function (p) { return p.charAt(0) !== '.' && !/\.lock$/.test(p); });
+  }
+  function refPath(r) { return r.split('/').map(encodeURIComponent).join('/'); }
+
+  async function getRemote(owner, name, branch) {
+    var ref = await api('GET', '/repos/' + owner + '/' + name + '/git/ref/heads/' + branch.split('/').map(encodeURIComponent).join('/'), null, true);
+    if (ref.status === 404 || ref.status === 409) return { exists: false };
+    if (!ref.ok) throw new Error(ref.data && ref.data.message || 'HTTP ' + ref.status);
+    var head = ref.data.object.sha, cm = await api('GET', '/repos/' + owner + '/' + name + '/git/commits/' + head), tr = await api('GET', '/repos/' + owner + '/' + name + '/git/trees/' + cm.tree.sha + '?recursive=1');
+    if (tr.truncated) throw new Error('Repository tree is too large for update mode');
+    var map = {}; tr.tree.forEach(function (x) { if (x.type === 'blob') map[x.path] = { sha: x.sha, mode: x.mode }; });
+    return { exists: true, head: head, treeSha: cm.tree.sha, map: map };
+  }
+  function modeOf(e) { if ((e.unix & 0o170000) === 0o120000) return '120000'; return (e.unix & 0o111) ? '100755' : '100644'; }
+  async function makePlan(remote, onProg) {
+    var b = buildFileList(), files = b.list, plan = { add: [], mod: [], same: [], del: [] }, i;
+    for (i = 0; i < files.length; i++) {
+      var f = files[i]; f.mode = modeOf(f.e);
+      if (mode === 'force' || !remote.exists) { plan.add.push(f); continue; }
+      var cur = remote.map[f.path];
+      if (!f.e.unix && cur && cur.mode === '100755') f.mode = '100755';
+      if (!cur) { plan.add.push(f); continue; }
+      if (mode === 'add') { plan.same.push(f); continue; }
+      f.bytes = await f.e.data(); f.sha = await blobSha(f.bytes);
+      if (f.sha === cur.sha && f.mode === cur.mode) { plan.same.push(f); f.bytes = null; } else plan.mod.push(f);
+      if (onProg && i % 10 === 0) onProg(i / files.length);
+    }
+    if (mode === 'update' && remote.exists && $('del').checked) { var have = {}; files.forEach(function (f) { have[f.path] = 1; }); Object.keys(remote.map).forEach(function (p) { if (!have[p]) plan.del.push(p); }); }
+    return plan;
+  }
+  function renderPlan(plan) {
+    var c = $('planChips'); c.innerHTML = '';
+    [['added', plan.add.length, 'acc'], ['modified', plan.mod.length, ''], ['removed', plan.del.length, ''], ['same', plan.same.length, '']].forEach(function (x) { var s = document.createElement('span'); s.className = 'chip ' + x[2]; s.textContent = x[1] + ' ' + T(x[0]); c.appendChild(s); });
+    var L = []; plan.add.slice(0, 80).forEach(function (f) { L.push('+ ' + f.path); }); plan.mod.slice(0, 80).forEach(function (f) { L.push('~ ' + f.path); }); plan.del.slice(0, 80).forEach(function (p) { L.push('- ' + p); });
+    $('planList').textContent = L.join('\n'); $('plan').classList.add('on');
+  }
+  async function repoState(owner, name, branch) {
+    var d = await api('GET', '/repos/' + owner + '/' + name); return d;
+  }
+  async function preview() {
+    var r = parseRepo(); if (!r) { note(T('errRepo')); return; }
+    busy = true; updateButtons();
+    try {
+      var remote = $('newRepo').checked ? { exists: false } : await getRemote(r.owner, r.name, $('branch').value.trim() || 'main');
+      var plan = await makePlan(remote); renderPlan(plan);
+    } catch (e) { note(e.message); }
+    busy = false; updateButtons();
+  }
+  async function freeTag(base, tag) {
+    var r = await api('GET', base + '/git/ref/tags/' + refPath(tag), null, true);
+    if (r.ok) throw new Error(T('tagExists') + ': ' + tag);
+    if (r.status !== 404 && r.status !== 409) throw new Error((r.data && r.data.message) || 'HTTP ' + r.status);
+  }
+  async function doRelease(base, full, sha, tag) {
+    prog(98, T('tagging') + ' ' + tag);
+    try {
+      if (!$('mkRel').checked) { await api('POST', base + '/git/refs', { ref: 'refs/tags/' + tag, sha: sha }); return { url: 'https://github.com/' + full + '/releases/tag/' + refPath(tag) }; }
+      var m = await api('POST', base + '/releases', { tag_name: tag, target_commitish: sha, name: $('relName').value.trim() || tag, body: $('relBody').value, draft: $('dr').checked, prerelease: $('pre').checked });
+      return { url: m.html_url };
+    } catch (e) { return { err: e.message }; }
+  }
+  function showFinal(owner, name, sha, changed, rr, extra) {
+    var w = document.createElement('div');
+    function line(t, href) { var d = document.createElement('div'); if (href) { var a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = href; d.appendChild(a); } else d.textContent = t; w.appendChild(d); }
+    prog(100, T('done')); log(T('done') + ' ✓ ' + sha.slice(0, 7), 'ok');
+    line('✓ ' + (extra || T('done')) + (changed ? ' — ' + T('commit') + ' ' + sha.slice(0, 7) : ''));
+    if (changed) line('', 'https://github.com/' + owner + '/' + name + '/commit/' + sha);
+    if (rr && rr.url) { line(T('tagSent')); line('', rr.url); }
+    if (rr && rr.err) line('! ' + T('relFail') + ': ' + rr.err);
+    showResult(w, false); ls('gp_repo', owner + '/' + name); ls('gp_branch', $('branch').value.trim() || 'main'); mark(5, true);
+  }
+  async function pool(items, n, fn) { var i = 0, errs = null; async function w() { while (i < items.length && !errs) { var k = i++; try { await fn(items[k], k); } catch (e) { errs = e; } } } var ws = []; for (var j = 0; j < n; j++) ws.push(w()); await Promise.all(ws); if (errs) throw errs; }
+  function owner0(r, nr, br) { return r.owner + '/' + r.name + '  ·  ' + br; }
+  async function push() {
+    if (busy) return; if (!user) { note(T('errToken')); return; }
+    var r = parseRepo(), newRepo = $('newRepo').checked; if (!r) { note(T('errRepo')); return; } var files0 = buildFileList().list, sendTag = $('sendTag').checked, tag = $('tagName').value.trim();
+    if (sendTag && !validTag(tag)) { note(T('errTag')); return; } if (!files0.length && !sendTag) { note(T('nothingToSend')); return; }
+    var branch = ($('branch').value.trim() || 'main'), message = $('msg').value.trim() || defMsg();
+    if (mode === 'force' && files0.length && !(await ask({ title: T('cfTitle'), text: owner0(r, newRepo, branch) + '\n\n' + T('cfBody'), ok: T('cfOk'), no: T('cfNo'), danger: true }))) return;
+    busy = true; updateButtons(); $('log').innerHTML = ''; $('result').className = 'result'; $('plan').classList.remove('on'); prog(2, T('reading'));
+    try {
+      var owner = r.owner, name = r.name, base = '/repos/' + owner + '/' + name;
+      if (newRepo && allRepos.some(function (x) { return x.n.toLowerCase() === (user.login + '/' + name).toLowerCase(); })) throw new Error(T('repoExists'));
+      if (!files0.length) {
+        if (newRepo) throw new Error(T('tagNewRepo')); await freeTag(base, tag);
+        var rf = await api('GET', base + '/git/ref/heads/' + refPath(branch), null, true); if (!rf.ok) throw new Error(T('branchMissing'));
+        var rr0 = await doRelease(base, owner + '/' + name, rf.data.object.sha, tag); showFinal(owner, name, rf.data.object.sha, false, rr0); busy = false; updateButtons(); return;
+      }
+      if (newRepo) { var cr = await api('POST', '/user/repos', { name: name, private: $('priv').checked, auto_init: false }); owner = cr.owner.login; base = '/repos/' + owner + '/' + name; log(T('created') + ': ' + cr.full_name, 'ok'); $('repo').value = cr.full_name; $('newRepo').checked = false; $('privRow').style.display = 'none'; }
+      if (sendTag && !newRepo) await freeTag(base, tag);
+      var remote = await getRemote(owner, name, branch), baseHead = null, baseTree = null, createRef = !remote.exists;
+      if (!remote.exists) {
+        log(T('branchNew') + ': ' + branch, 'ac');
+        var cm = await api('GET', base + '/commits?per_page=1', null, true);
+        if (cm.status === 409) { prog(4, T('initRepo')); log(T('initRepo')); await api('PUT', base + '/contents/.gitpusher', { message: 'Initialize repository', content: btoa('init'), branch: branch }); remote = await getRemote(owner, name, branch); createRef = !remote.exists; }
+        else if (cm.ok && mode !== 'force') { var dr = await api('GET', base); var dref = await getRemote(owner, name, dr.default_branch); if (dref.exists) remote = dref; }
+      }
+      prog(6, T('hashing')); var plan = await makePlan(remote, function (p) { prog(6 + p * 14); });
+      log('+' + plan.add.length + '  ~' + plan.mod.length + '  -' + plan.del.length + '  =' + plan.same.length, 'ac');
+      var up = plan.add.concat(plan.mod);
+      if (mode !== 'force' && !up.length && !plan.del.length) { prog(100, T('nothing')); log(T('nothing'), 'ok'); var rrn = sendTag ? await doRelease(base, owner + '/' + name, remote.head, tag) : null; showFinal(owner, name, remote.head, false, rrn, T('nothing')); busy = false; updateButtons(); return; }
+      var done = 0;
+      await pool(up, 4, async function (f) {
+        var bytes = f.bytes || await f.e.data(), isLink = f.mode === '120000', content = isLink ? bytes : bytes;
+        for (var t = 0; ; t++) { try { var bl = await api('POST', base + '/git/blobs', { content: b64(content), encoding: 'base64' }); f.sha = bl.sha; break; } catch (e) { if (t >= 2) throw e; await sleep(700); } }
+        f.bytes = null; done++; prog(20 + (done / up.length) * 60, T('uploading') + ' ' + done + '/' + up.length); if (done % 20 === 0 || done === up.length) log(T('uploading') + ' ' + done + '/' + up.length);
+      });
+      prog(82, T('treeing'));
+      var tree = up.map(function (f) { return { path: f.path, mode: f.mode, type: 'blob', sha: f.sha }; });
+      plan.del.forEach(function (p) { tree.push({ path: p, mode: '100644', type: 'blob', sha: null }); });
+      var body = { tree: tree }; if (mode !== 'force' && remote.exists) body.base_tree = remote.treeSha;
+      var tr = await api('POST', base + '/git/trees', body);
+      prog(90, T('committing'));
+      var parents = (mode === 'force' || !remote.exists) ? [] : [remote.head]; if (mode !== 'force' && !remote.exists) parents = [];
+      var cbody = { message: message, tree: tr.sha, parents: parents }, an = $('aname').value.trim(), am = $('amail').value.trim(); if (an && am) cbody.author = cbody.committer = { name: an, email: am, date: new Date().toISOString() }; ls('gp_an', an); ls('gp_am', am);
+      var cmt = await api('POST', base + '/git/commits', cbody);
+      prog(96, T('updating'));
+      var rpath = branch.split('/').map(encodeURIComponent).join('/');
+      var cur = await api('GET', base + '/git/ref/heads/' + rpath, null, true);
+      if (cur.ok) await api('PATCH', base + '/git/refs/heads/' + rpath, { sha: cmt.sha, force: mode === 'force' }); else await api('POST', base + '/git/refs', { ref: 'refs/heads/' + branch, sha: cmt.sha });
+      var rr = sendTag ? await doRelease(base, owner + '/' + name, cmt.sha, tag) : null; showFinal(owner, name, cmt.sha, true, rr);
+    } catch (e) { log('✗ ' + e.message, 'er'); showResult('✗ ' + e.message, true); prog(0, ''); }
+    busy = false; updateButtons();
+  }
+
+  $('langBtn').onclick = function () { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); };
+  document.querySelectorAll('#tokType button').forEach(function (b) { b.onclick = function () { switchType(b.getAttribute('data-v')); }; });
+  $('eye').onclick = function () { $('tok').type = $('tok').type === 'password' ? 'text' : 'password'; };
+  $('connect').onclick = function () { connect(true); }; $('logout').onclick = logout; $('tok').addEventListener('keydown', function (e) { if (e.key === 'Enter') connect(); });
+  $('reload').onclick = function () { if (user) loadRepos(); };
+  $('repo').addEventListener('change', onRepoChange); $('repo').addEventListener('input', function () { renderRepoList(); updateRepoMode_hint(); });
+  $('branch').addEventListener('input', function () { $('branch').dataset.touched = '1'; });
+  $('msg').addEventListener('input', function () { $('msg').dataset.touched = '1'; });
+  $('newRepo').onchange = function () {
+    if ($('newRepo').checked) { repoBackup = $('repo').value; $('repo').value = ''; } else { $('repo').value = repoBackup; repoBackup = ''; }
+    updateRepoMode(); mark(2, !!parseRepo()); updateButtons(); $('plan').classList.remove('on'); if ($('newRepo').checked) $('repo').focus();
+  };
+  document.querySelectorAll('#modes .mode').forEach(function (b) { b.onclick = function () { mode = b.getAttribute('data-v'); document.querySelectorAll('#modes .mode').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); $('forceWarn').classList.toggle('on', mode === 'force'); $('delRow').style.display = mode === 'update' ? '' : 'none'; $('plan').classList.remove('on'); updateButtons(); }; });
+  $('strip').onchange = $('junk').onchange = function () { if (entries) showZip(); };
+  $('zip').onchange = function () { loadZip($('zip').files[0]); };
+  var dz = $('drop'); ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('over'); }); }); ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('over'); }); });
+  dz.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) loadZip(f); });
+  $('preview').onclick = preview; $('push').onclick = push;
+
+  /* ---------- dialogs ---------- */
+  function ask(o) {
+    return new Promise(function (res) {
+      $('mTitle').textContent = o.title; $('mText').textContent = o.text; $('mYes').textContent = o.ok; $('mNo').textContent = o.no || '';
+      $('mNo').style.display = o.single ? 'none' : ''; $('mYes').className = 'pill ' + (o.danger ? 'danger' : 'white');
+      document.querySelector('.mact').classList.toggle('one', !!o.single); $('mIco').className = 'mico' + (o.danger ? '' : ' info');
+      $('modal').classList.add('on');
+      function done(v) { $('modal').classList.remove('on'); $('mYes').onclick = $('mNo').onclick = null; res(v); }
+      $('mYes').onclick = function () { done(true); }; $('mNo').onclick = function () { done(false); };
+    });
+  }
+  function note(msg) { return ask({ title: T('noteTitle'), text: String(msg), ok: T('okBtn'), single: true }); }
+
+  /* ---------- tabs ---------- */
+  function goTab(n) {
+    document.querySelectorAll('.page').forEach(function (p) { p.classList.toggle('on', p.id === 'p' + n); });
+    document.querySelectorAll('.tab').forEach(function (t) { var on = +t.getAttribute('data-n') === n; t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    if (n === 5) renderSummary(); window.scrollTo(0, 0);
+  }
+  function mark(n, on) { var t = document.querySelector('.tab[data-n="' + n + '"]'); if (t) t.classList.toggle('done', !!on); }
+  function renderSummary() {
+    var r = parseRepo(), b = buildFileList().list.length;
+    $('sAcc').textContent = user ? '@' + user.login : '—';
+    $('sRepo').textContent = r ? r.owner + '/' + r.name + '  ·  ' + ($('branch').value.trim() || 'main') : '—';
+    $('sFile').textContent = b ? (entries ? zipName + ' · ' : '') + b + ' ' + T('files') : '—';
+    $('sTag').textContent = $('sendTag').checked && $('tagName').value.trim() ? $('tagName').value.trim() : T('tNo');
+    $('sMsg').textContent = $('msg').value.trim() || T('sAuto');
+  }
+  document.querySelectorAll('.tab').forEach(function (t) { t.onclick = function () { goTab(+t.getAttribute('data-n')); }; });
+  document.querySelectorAll('[data-go]').forEach(function (t) { t.onclick = function () { goTab(+t.getAttribute('data-go')); }; });
+  ['repo', 'branch', 'msg'].forEach(function (id) { $(id).addEventListener('input', function () { mark(2, !!parseRepo()); }); });
+
+  /* ---------- GitHub device login ---------- */
+  var nativeCbs = {}, devRun = 0;
+  var DEFAULT_CID = '';
+  window.__gpNative = function (id, payload) { var cb = nativeCbs[id]; delete nativeCbs[id]; if (cb) { try { cb(JSON.parse(payload)); } catch (e) { cb({ status: 0, text: '' }); } } };
+  function ghPost(url, obj) {
+    if (window.GPNative) return new Promise(function (res) {
+      var id = 'n' + Date.now() + Math.random(); nativeCbs[id] = function (p) { var d = null; try { d = JSON.parse(p.text); } catch (e) { } res({ status: p.status, data: d }); };
+      GPNative.post(id, url, JSON.stringify(obj));
+    });
+    return fetch(url, { method: 'POST', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(obj) }).then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { status: r.status, data: d }; }); });
+  }
+  function devErr(msg) { devRun++; $('codeBox').classList.remove('on'); $('devBtn').disabled = false; var h = $('devErr'); h.textContent = msg || ''; h.classList.toggle('on', !!msg); }
+  function devCancel() { devRun++; $('codeBox').classList.remove('on'); $('devBtn').disabled = false; $('devErr').classList.remove('on'); }
+  function copyText(t) { if (window.GPNative) { GPNative.copy(t); return; } try { var cp = navigator.clipboard.writeText(t); if (cp && cp.catch) cp.catch(function () { }); } catch (e) { } }
+  async function deviceLogin() {
+    var cid = $('cid').value.trim() || DEFAULT_CID;
+    if (!cid) { $('cidBox').open = true; devErr(T('devNeedCid')); return; }
+    ls('gp_cid', cid); var run = ++devRun; $('devErr').classList.remove('on'); $('devBtn').disabled = true;
+    var r;
+    try { r = await ghPost('https://github.com/login/device/code', { client_id: cid, scope: 'repo' }); } catch (e) { devErr(T('devNet')); return; }
+    if (run !== devRun) return;
+    if (!r.status || !r.data) { devErr(T('devNet')); return; }
+    if (!r.data.device_code) { devErr(r.data.error_description || r.data.error || ('HTTP ' + r.status)); return; }
+    $('dcode').textContent = r.data.user_code; $('dopen').href = r.data.verification_uri || 'https://github.com/login/device'; $('codeBox').classList.add('on'); copyText(r.data.user_code);
+    var interval = (r.data.interval || 5) * 1000, expires = Date.now() + (r.data.expires_in || 900) * 1000;
+    while (run === devRun) {
+      await sleep(interval); if (run !== devRun) return;
+      if (Date.now() > expires) { devErr(T('devExpired')); return; }
+      var p; try { p = await ghPost('https://github.com/login/oauth/access_token', { client_id: cid, device_code: r.data.device_code, grant_type: 'urn:ietf:params:oauth:grant-type:device_code' }); } catch (e) { continue; }
+      var d = p.data || {};
+      if (d.access_token) { devRun++; $('codeBox').classList.remove('on'); $('devBtn').disabled = false; tokVals.device = d.access_token; await connect(true); return; }
+      if (d.error === 'authorization_pending') continue;
+      if (d.error === 'slow_down') { interval += 5000; continue; }
+      if (d.error === 'expired_token') { devErr(T('devExpired')); return; }
+      if (d.error === 'access_denied') { devErr(T('devDenied')); return; }
+      if (!p.status) continue;
+      devErr(d.error_description || d.error || ('HTTP ' + p.status)); return;
+    }
+  }
+  $('devBtn').onclick = deviceLogin; $('dcancel').onclick = devCancel;
+  $('dcopy').onclick = function () { copyText($('dcode').textContent); var b = $('dcopy').querySelector('span'), o = T('devCopy'); b.textContent = T('devCopied'); setTimeout(function () { b.textContent = o; }, 1500); };
+  if (ls('gp_cid')) $('cid').value = ls('gp_cid');
+
+  /* ---------- extra files and folders ---------- */
+  var extras = [], DEFAULT_CID_PLACEHOLDER = 0;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function refreshFiles() { renderExtras(); mark(3, hasFiles()); updateButtons(); renderSummary(); $('plan').classList.remove('on'); }
+  function renderExtras() {
+    var box = $('xlist'); box.innerHTML = '';
+    extras.forEach(function (x, i) {
+      var row = el('div', 'xrow'), head = el('div', 'xhead'), ic = el('span', 'si'), nm = el('div', 'xn'), tot = 0;
+      x.files.forEach(function (f) { tot += f.size || 0; });
+      ic.innerHTML = '<svg class="ic sm"><use href="#i-' + (x.kind === 'folder' ? 'folder' : 'file') + '"/></svg>';
+      nm.appendChild(el('b', '', x.name)); nm.appendChild(el('small', '', x.files.length + ' ' + T('files') + ' · ' + fmt(tot)));
+      var rm = el('button', 'ib'); rm.type = 'button'; rm.innerHTML = '<svg class="ic sm"><use href="#i-x"/></svg>'; rm.onclick = function () { extras.splice(i, 1); refreshFiles(); };
+      head.appendChild(ic); head.appendChild(nm); head.appendChild(rm); row.appendChild(head);
+      var inp = el('div', 'inp'), ti = document.createElement('input'); ti.value = x.target || ''; ti.placeholder = T('xTarget'); ti.setAttribute('dir', 'ltr'); ti.autocapitalize = 'off'; ti.spellcheck = false;
+      ti.oninput = function () { x.target = ti.value; renderSummary(); $('plan').classList.remove('on'); }; inp.appendChild(ti); row.appendChild(inp); box.appendChild(row);
+    });
+  }
+  function addFileItems(list) {
+    Array.prototype.forEach.call(list, function (f) { extras.push({ kind: 'file', name: f.name, target: '', files: [{ rel: f.name, size: f.size, data: function () { return f.arrayBuffer().then(function (b) { return new Uint8Array(b); }); } }] }); });
+    refreshFiles();
+  }
+  $('xaddf').onclick = function () { $('xfiles').value = ''; $('xfiles').click(); };
+  $('xfiles').onchange = function () { addFileItems($('xfiles').files); };
+  $('xaddd').onclick = function () { if (window.GPNative && GPNative.pickFolder) GPNative.pickFolder(); else { $('xdir').value = ''; $('xdir').click(); } };
+  $('xdir').onchange = function () {
+    var fl = Array.prototype.slice.call($('xdir').files); if (!fl.length) return;
+    var root = (fl[0].webkitRelativePath || '').split('/')[0] || 'folder';
+    extras.push({ kind: 'folder', name: root, target: '', files: fl.map(function (f) { return { rel: (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name, size: f.size, data: function () { return f.arrayBuffer().then(function (b) { return new Uint8Array(b); }); } }; }) });
+    refreshFiles();
+  };
+  function nativeRead(u) {
+    return new Promise(function (res, rej) {
+      setTimeout(function () {
+        var b = GPNative.read(u); if (b.indexOf('E:') === 0) { rej(new Error(T('fileBig') + ': ' + b.slice(2))); return; }
+        var bin = atob(b), a = new Uint8Array(bin.length), i; for (i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); res(a);
+      }, 0);
+    });
+  }
+  window.__gpFolder = function (payload) {
+    var j; try { j = JSON.parse(payload); } catch (e) { return; }
+    if (!j || !j.files || !j.files.length) return;
+    extras.push({ kind: 'folder', name: j.name || 'folder', target: '', files: j.files.map(function (f) { return { rel: f.p, size: f.s, data: function () { return nativeRead(f.u); } }; }) });
+    refreshFiles();
+  };
+  $('zrm').onclick = function () { entries = null; zipName = ''; $('zinfo').innerHTML = ''; $('flist').className = 'files'; $('dropT').textContent = T('pick'); $('zrm').style.display = 'none'; $('zip').value = ''; refreshFiles(); };
+  $('sendTag').onchange = function () { $('tagBox').classList.toggle('on', $('sendTag').checked); updateButtons(); renderSummary(); };
+  $('mkRel').onchange = function () { $('relBox').classList.toggle('on', $('mkRel').checked); };
+  $('tagName').addEventListener('input', function () { mark(4, tagOk()); updateButtons(); });
+  $('sessRetry').onclick = function () { connect(true); };
+
+  /* ---------- theme ---------- */
+  var THEMES = ['amoled', 'dark', 'light'], BGS = { amoled: '#000000', dark: '#0B0B0B', light: '#F4F1E8' }, theme = 'dark', toastT = 0;
+  function showToast(t) { var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { e.classList.remove('on'); }, 1300); }
+  function applyTheme(t, toast) {
+    theme = t; document.documentElement.setAttribute('data-theme', t); ls('gp_theme', t);
+    $('themeBtn').querySelector('use').setAttribute('href', '#i-th-' + t);
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', BGS[t]);
+    try { if (window.GPNative && GPNative.theme) GPNative.theme(BGS[t], t === 'light'); } catch (e) { }
+    if (toast) showToast(T('th_' + t));
+  }
+  $('themeBtn').onclick = function () { applyTheme(THEMES[(THEMES.indexOf(theme) + 1) % 3], true); };
+  var sth = ls('gp_theme'); applyTheme(THEMES.indexOf(sth) >= 0 ? sth : 'dark', false);
+
+  var sl = ls('gp_lang'); lang = sl || ((navigator.language || '').indexOf('ar') === 0 ? 'ar' : 'en');
+  var oldTok = ls('gp_tok'), oldTy = ls('gp_type');
+  if (oldTok) { var ot = (oldTy === 'fine' || oldTy === 'classic' || oldTy === 'device') ? oldTy : 'classic'; if (!ls('gp_tok_' + ot)) ls('gp_tok_' + ot, oldTok); ls('gp_tok', null); }
+  ['classic', 'fine', 'device'].forEach(function (k) { tokVals[k] = ls('gp_tok_' + k) || ''; });
+  var st = ls('gp_type'); if (st !== 'fine' && st !== 'classic' && st !== 'device') st = tokVals.device ? 'device' : tokVals.classic ? 'classic' : tokVals.fine ? 'fine' : 'device';
+  tokType = st; document.querySelectorAll('#tokType button').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-v') === tokType ? 'true' : 'false'); });
+  if (ls('gp_repo')) $('repo').value = ls('gp_repo'); if (ls('gp_branch')) { $('branch').value = ls('gp_branch'); $('branch').dataset.touched = '1'; }
+  if (ls('gp_an')) $('aname').value = ls('gp_an'); if (ls('gp_am')) $('amail').value = ls('gp_am');
+  var stored = tokVals[tokType]; if (stored && tokType !== 'device') { $('tok').value = stored; }
+  applyLang(); updateRepoMode(); mark(2, !!parseRepo()); updateButtons(); if (DEFAULT_CID) $('cidBox').style.display = 'none';
+  if (stored) connect();
+})();
+</script>
+</body>
+</html>
